@@ -10,63 +10,68 @@ Think of it as a mix between **Notion**, **Evernote**, and **ChatGPT** for perso
 
 ### Core Features
 
-* **User Authentication**
+- **User Authentication**
 
-  * Sign up, login, logout using JWT authentication
-  * Secure password hashing with `bcrypt`
-  * Role-based access (Admin, User)
+  - Sign up, login, logout using JWT authentication
+  - Secure password hashing with `bcrypt`
+  - Role-based access (Admin, User)
 
-* **CRUD Operations for Notes**
+- **CRUD Operations for Notes**
 
-  * Create, view, update, and delete notes
-  * Rich-text or plain text content support
-  * File upload support for `.txt` and `.pdf`
+  - Create, view, update, and delete notes
+  - Rich-text or plain text content support
+  - File upload support for `.txt` and `.pdf`
 
-* **AI-Powered Enhancements**
+- **AI-Powered Enhancements**
 
-  * Automatic **summaries** for long notes
-  * **Auto-tagging** of notes by topic
-  * **Smart search** using natural language queries
-  * Insight generation for groups of notes
+  - Automatic **summaries** for long notes
+  - **Auto-tagging** of notes by topic
+  - **Smart search** using natural language queries
+  - Insight generation for groups of notes
 
-* **Real-Time Search and Filtering**
+- **Real-Time Search and Filtering**
 
-  * Search by keywords, tags, or semantic meaning
-  * AI-driven search powered by OpenAI embeddings
+  - Search by keywords, tags, or semantic meaning
+  - AI-driven search powered by OpenAI embeddings
 
-* **Responsive UI**
+- **Responsive UI**
 
-  * Built with React and Tailwind CSS
-  * Mobile-friendly, modern, and clean design
+  - Built with React, Vite, TypeScript, and Tailwind CSS
+  - Mobile-friendly, modern, and clean design
 
 ---
 
 ## Tech Stack
 
-| Layer                     | Technology                                 |
-| ------------------------- | ------------------------------------------ |
-| **Frontend**              | React, Tailwind CSS, Redux Toolkit         |
-| **Backend**               | Node.js, Express                           |
-| **Database**              | MongoDB Atlas                              |
-| **Authentication**        | JWT, bcrypt                                |
-| **AI Integration**        | OpenAI API (GPT-4, embeddings)             |
-| **Deployment**            | Vercel (Frontend), Render/Heroku (Backend) |
-| **Optional File Storage** | AWS S3 or Cloudinary                       |
+| Layer                     | Technology                                         |
+| ------------------------- | -------------------------------------------------- |
+| **Frontend**              | React, Vite, TypeScript, Tailwind CSS, Context API |
+| **Backend**               | Node.js, Express                                   |
+| **Database**              | MongoDB Atlas with Mongoose                        |
+| **Authentication**        | JWT, bcrypt                                        |
+| **Form Handling**         | React Hook Form, Yup validation                    |
+| **AI Integration**        | OpenAI API (GPT-4, embeddings)                     |
+| **Deployment**            | Vercel (Frontend), Render/Heroku (Backend)         |
+| **Optional File Storage** | AWS S3 or Cloudinary                               |
 
 ---
 
 ## Project Structure
 
 ```
-├── client/               # React frontend
+├── client/               # React + Vite frontend
 │   ├── src/
 │   │   ├── components/   # Reusable UI components
+│   │   ├── context/      # Context API providers (Auth, Notes)
+│   │   ├── hooks/        # Custom hooks
 │   │   ├── pages/        # Page-level components (Login, Dashboard)
-│   │   ├── redux/        # Redux state management
+│   │   ├── schemas/      # Yup validation schemas
+│   │   ├── types/        # TypeScript type definitions
 │   │   └── utils/        # Helper functions
 │   └── public/
 │
 ├── server/               # Node.js backend
+│   ├── config/           # DB connection and environment setup
 │   ├── controllers/      # Route controllers
 │   ├── models/           # Mongoose schemas
 │   ├── routes/           # API route definitions
@@ -82,10 +87,10 @@ Think of it as a mix between **Notion**, **Evernote**, and **ChatGPT** for perso
 
 ### Prerequisites
 
-* Node.js v18+
-* MongoDB Atlas account (or local MongoDB)
-* OpenAI API key
-* (Optional) AWS or Cloudinary account for file uploads
+- Node.js v18+
+- MongoDB Atlas account (or local MongoDB)
+- OpenAI API key
+- (Optional) AWS or Cloudinary account for file uploads
 
 ### 1. Clone the repository
 
@@ -94,25 +99,49 @@ git clone https://github.com/your-username/ai-knowledge-manager.git
 cd ai-knowledge-manager
 ```
 
-### 2. Install dependencies
-
-#### Backend
+### 2. Create frontend with Vite
 
 ```bash
-cd server
+npm create vite@latest client
+```
+
+Choose:
+
+- **Framework**: React
+- **Variant**: TypeScript
+
+Then install dependencies:
+
+```bash
+cd client
+npm install
+npm install react-hook-form yup @hookform/resolvers axios
+npm install -D tailwindcss postcss autoprefixer
+npx tailwindcss init -p
+```
+
+Update `tailwind.config.js`:
+
+```js
+export default {
+  content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
+  theme: {
+    extend: {},
+  },
+  plugins: [],
+};
+```
+
+### 3. Install backend dependencies
+
+```bash
+cd ../server
 npm install
 ```
 
-#### Frontend
+### 4. Setup environment variables
 
-```bash
-cd ../client
-npm install
-```
-
-### 3. Setup environment variables
-
-Create a `.env` file in the `server` folder with the following:
+Create a `.env` file in the `server` folder:
 
 ```env
 PORT=5000
@@ -121,13 +150,13 @@ JWT_SECRET=your_jwt_secret
 OPENAI_API_KEY=your_openai_api_key
 ```
 
-For the `client` folder (if needed):
+Create a `.env` file in the `client` folder (if needed):
 
 ```env
 VITE_API_URL=http://localhost:5000
 ```
 
-### 4. Run the development servers
+### 5. Run the development servers
 
 #### Backend
 
@@ -143,6 +172,8 @@ cd client
 npm run dev
 ```
 
+Vite will start on [http://localhost:5173](http://localhost:5173).
+
 ---
 
 ## Usage
@@ -151,12 +182,14 @@ npm run dev
 2. **Create a new note** by typing or uploading a file.
 3. The backend sends the note content to **OpenAI** for:
 
-   * Summary generation
-   * Auto-tagging
+   - Summary generation
+   - Auto-tagging
+
 4. **Search your notes** using either:
 
-   * Regular keyword search
-   * Natural language queries powered by AI
+   - Regular keyword search
+   - Natural language queries powered by AI
+
 5. View AI-generated **insights** across multiple notes.
 
 ---
@@ -177,14 +210,14 @@ npm run dev
 
 ## Roadmap
 
-* [x] User authentication (JWT)
-* [x] CRUD for notes
-* [x] AI summarization and tagging
-* [ ] Smart semantic search with OpenAI embeddings
-* [ ] File upload (AWS/Cloudinary)
-* [ ] Collaborative workspaces for teams
-* [ ] Export notes as Markdown or PDF
-* [ ] Voice note transcription via OpenAI Whisper API
+- [x] User authentication (JWT)
+- [x] CRUD for notes
+- [x] AI summarization and tagging
+- [ ] Smart semantic search with OpenAI embeddings
+- [ ] File upload (AWS/Cloudinary)
+- [ ] Collaborative workspaces for teams
+- [ ] Export notes as Markdown or PDF
+- [ ] Voice note transcription via OpenAI Whisper API
 
 ---
 
@@ -226,7 +259,8 @@ Distributed under the MIT License. See `LICENSE` for more information.
 
 ## Acknowledgments
 
-* [OpenAI](https://openai.com/) for AI APIs
-* [MongoDB Atlas](https://www.mongodb.com/cloud/atlas) for database hosting
-* [Tailwind CSS](https://tailwindcss.com/) for modern styling
-* [Vercel](https://vercel.com/) for frontend deployment
+- [OpenAI](https://openai.com/) for AI APIs
+- [MongoDB Atlas](https://www.mongodb.com/cloud/atlas) for database hosting
+- [Tailwind CSS](https://tailwindcss.com/) for modern styling
+- [Vite](https://vitejs.dev/) for fast frontend builds
+- [Vercel](https://vercel.com/) for frontend deployment
